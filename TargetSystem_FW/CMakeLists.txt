@@ -45,6 +45,17 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/app_fsm.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/capture.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/cmd_ctrl.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/network.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/protocol.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/ethernet.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/wizchip_conf.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/w5500.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/socket.c
+
+
 )
 
 # Add include paths

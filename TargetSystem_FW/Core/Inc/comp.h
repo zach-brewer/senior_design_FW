@@ -34,20 +34,20 @@ extern "C" {
 
 extern COMP_HandleTypeDef hcomp1;
 
-extern COMP_HandleTypeDef hcomp2;
-
-extern COMP_HandleTypeDef hcomp3;
-
 extern COMP_HandleTypeDef hcomp4;
+
+extern COMP_HandleTypeDef hcomp5;
+
+extern COMP_HandleTypeDef hcomp6;
 
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */
 
 void MX_COMP1_Init(void);
-void MX_COMP2_Init(void);
-void MX_COMP3_Init(void);
 void MX_COMP4_Init(void);
+void MX_COMP5_Init(void);
+void MX_COMP6_Init(void);
 
 /* USER CODE BEGIN Prototypes */
 

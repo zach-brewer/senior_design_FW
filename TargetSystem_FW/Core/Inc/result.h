@@ -22,23 +22,24 @@ extern "C" {
 #endif
 
 typedef enum{
-    R_Ok                = 0,  /** Operation completed successfully */
+    R_Ok                = 0,    /** Operation completed successfully */
     
-    R_Error             = 1,  /** General Error Return*/
-    R_InvalidArgument   = 2,  /** Function Argument Invalid*/
-    R_InvalidState      = 3,  /** Invalid state for requested operation*/
-    R_Busy              = 4,  /** Resource is Busy*/
-    R_TimeoutError      = 5,  /** Operation timed out*/
+    R_Error             = 1,    /** General Error Return*/
+    R_InvalidArgument   = 2,    /** Function Argument Invalid*/
+    R_InvalidState      = 3,    /** Invalid state for operation*/
+    R_Busy              = 4,    /** Resource is Busy*/
+    R_TimeoutError      = 5,    /** Operation timed out*/
 
-    R_SpiError          = 7,  /** SPI operation failed*/
-    R_DacError          = 6,  /** DAC setup or opertation failed*/
-    R_IndexError        = 8,  /** Target index is out of range (likely to not be used)*/
-    R_TypeError         = 9,  /** Invalid type*/
-    R_ValueError        = 10, /** Invalid variable value*/
-    R_CaptureTimeout    = 11, /** Input Capture timed out*/
-    R_TimerError        = 12, /** TIM error */
-    R_InvalidCMD        = 13, /** Target Command Invalid */ 
-    R_TerminalError          = 14, /** Terminal COM error */
+    R_SpiError          = 7,    /** SPI operation failed*/
+    R_DacError          = 6,    /** DAC setup or opertation failed*/
+    R_IndexError        = 8,    /** Target index is out of range */
+    R_TypeError         = 9,    /** Invalid type*/
+    R_ValueError        = 10,   /** Invalid variable value*/
+    R_CaptureTimeout    = 11,   /** Input Capture timed out*/
+    R_TimerError        = 12,   /** TIM error */
+    R_InvalidCMD        = 13,   /** Target Command Invalid */ 
+    R_TerminalError     = 14,   /** Terminal COM error */
+    R_EthernetError     = 15,   /** Ethernet W5500 Error */
             
 } Result_t;
 

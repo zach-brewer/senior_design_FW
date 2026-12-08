@@ -52,30 +52,53 @@ void MX_GPIO_Init(void)
   __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
+  /* GAIN and LED_STAT outputs start LOW (deasserted/off) */
+  HAL_GPIO_WritePin(GPIOB, GAIN_A1_Pin|LED_STAT_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  /* ETH_RST is active-low: initialise HIGH so the W5500 is NOT held in reset */
   HAL_GPIO_WritePin(ETH_RST_GPIO_Port, ETH_RST_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOA, GAIN_A0_Pin|GAIN_A2_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  /* ETH_CS is active-low SPI chip-select: initialise HIGH (deasserted) */
   HAL_GPIO_WritePin(ETH_CS_GPIO_Port, ETH_CS_Pin, GPIO_PIN_SET);
 
-  /*Configure GPIO pin : ETH_RST_Pin */
+  /*Configure GPIO pin : ETH_IRQ_Pin (PA6) — W5500 interrupt, input only */
+  GPIO_InitStruct.Pin = ETH_IRQ_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(ETH_IRQ_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : GAIN_A1_Pin LED_STAT_Pin */
+  GPIO_InitStruct.Pin = GAIN_A1_Pin|LED_STAT_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : ETH_RST_Pin (PC6) — W5500 reset, active-low */
   GPIO_InitStruct.Pin = ETH_RST_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
   HAL_GPIO_Init(ETH_RST_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : ETH_CS_Pin */
+  /*Configure GPIO pins : GAIN_A0_Pin GAIN_A2_Pin */
+  GPIO_InitStruct.Pin = GAIN_A0_Pin|GAIN_A2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : ETH_CS_Pin (PD2) — W5500 chip-select, active-low */
   GPIO_InitStruct.Pin = ETH_CS_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
   HAL_GPIO_Init(ETH_CS_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : ETH_IRQ_Pin */
-  GPIO_InitStruct.Pin = ETH_IRQ_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(ETH_IRQ_GPIO_Port, &GPIO_InitStruct);
 
 }
 

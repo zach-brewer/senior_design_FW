@@ -1,7 +1,38 @@
 #include "capture.h"
+#include "stm32g4xx_hal_tim.h"
 #include "tim.h"
 
 static CaptureStatus_t status_t;
+
+
+static void disable_capture_channel(TIM_HandleTypeDef *htim, uint32_t channel, uint32_t interrupt)
+{
+    /* Disable interrupts for this capture channel only. */
+    __HAL_TIM_DISABLE_IT(htim, interrupt);
+
+    switch (channel)
+    {
+        case TIM_CHANNEL_1:
+            CLEAR_BIT(htim->Instance->CCER, TIM_CCER_CC1E);
+            break;
+
+        case TIM_CHANNEL_2:
+            CLEAR_BIT(htim->Instance->CCER, TIM_CCER_CC2E);
+            break;
+
+        case TIM_CHANNEL_3:
+            CLEAR_BIT(htim->Instance->CCER, TIM_CCER_CC3E);
+            break;
+
+        case TIM_CHANNEL_4:
+            CLEAR_BIT(htim->Instance->CCER, TIM_CCER_CC4E);
+            break;
+
+        default:
+            break;
+    }
+}
+
 
 static void handle_trigger(TIM_HandleTypeDef *htim, uint32_t channel,
                            uint8_t index, uint32_t interrupt) {
@@ -13,15 +44,11 @@ static void handle_trigger(TIM_HandleTypeDef *htim, uint32_t channel,
 
   /* Preserve the first timestamp only. */
   if ((status_t.captured & bit) == 0U) {
-    status_t.timestamps[index] = HAL_TIM_ReadCapturedValue(htim, channel);
+    uint32_t timestamp = HAL_TIM_ReadCapturedValue(htim, channel);
+    disable_capture_channel(htim, channel, interrupt);
+    status_t.timestamps[index] = timestamp;
 
     status_t.captured |= bit;
-
-    /*
-     * Disable only this channel's interrupt.
-     * Do not stop the shared TIM2 counter.
-     */
-    __HAL_TIM_DISABLE_IT(htim, interrupt);
   }
 }
 
@@ -33,6 +60,7 @@ Result_t Capture_Initialize() {
   status_t.active_mask = 0;
   for (uint8_t i = 0; i < NUM_CHANNELS; i++)
     status_t.timestamps[i] = 0;
+
   return R_Ok;
 }
 
@@ -42,77 +70,32 @@ static Result_t TIM2_CaptureHandler(TIM_HandleTypeDef *htim) {
   switch (htim->Channel) {
   case HAL_TIM_ACTIVE_CHANNEL_1:
     handle_trigger(htim, TIM_CHANNEL_1, 0U, TIM_IT_CC1);
+    //printf("CH1 Trigger\r\n");
     break;
 
   case HAL_TIM_ACTIVE_CHANNEL_2:
     handle_trigger(htim, TIM_CHANNEL_2, 1U, TIM_IT_CC2);
+    //printf("CH2 Trigger\r\n");
+
     break;
 
   case HAL_TIM_ACTIVE_CHANNEL_3:
     handle_trigger(htim, TIM_CHANNEL_3, 2U, TIM_IT_CC3);
+    //printf("CH3 Trigger\r\n");
+
     break;
 
   case HAL_TIM_ACTIVE_CHANNEL_4:
     handle_trigger(htim, TIM_CHANNEL_4, 3U, TIM_IT_CC4);
+    //printf("CH4 Trigger\r\n");
+
     break;
   default:
     break;
   }
   return R_Ok;
 }
-
-// Result_t Capture_Start(void)
-// {
-//     if(status_t.capture_armed)
-//         return R_Busy;
-
-//     status_t.capture_armed = 0;
-//     status_t.capture_complete = 0;
-//     status_t.captured = 0;
-//     status_t.error = 0;
-
-//     for (uint8_t i = 0; i < NUM_CHANNELS; i++)
-//     {
-//         status_t.timestamps[i]=0;
-//     }
-//     __HAL_TIM_SET_COUNTER(&htim2, 0U);
-//     __HAL_TIM_CLEAR_FLAG(&htim2,
-//                         TIM_FLAG_CC1 |
-//                         TIM_FLAG_CC2 |
-//                         TIM_FLAG_CC3 |
-//                         TIM_FLAG_CC4);
-
-//     HAL_NVIC_ClearPendingIRQ(TIM2_IRQn);
-
-//     if (HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_1) != HAL_OK){
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_1);
-//         return R_TimerError;
-//     }
-//     if (HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_2) != HAL_OK){
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_1);
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_2);
-
-//         return R_TimerError;
-//     }
-//     if (HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_3) != HAL_OK){
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_1);
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_2);
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_3);
-//         return R_TimerError;
-//     }
-//     if (HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_4) != HAL_OK){
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_1);
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_2);
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_3);
-//         (void)HAL_TIM_IC_Stop_IT(&htim2, TIM_CHANNEL_4);
-//         return R_TimerError;
-//     }
-
-//     status_t.capture_armed = 1;
-
-//     return R_Ok;
-// }
-
+ 
 Result_t Capture_Start(uint8_t channel_mask) {
   /* Reject zero and masks containing unsupported channel bits. */
   if (channel_mask == 0U || (channel_mask & (uint8_t)~CAPTURE_MASK) != 0U) {
@@ -181,7 +164,8 @@ Result_t Capture_Start(uint8_t channel_mask) {
   uint32_t primask = __get_PRIMASK();
   __disable_irq();
 
-  __HAL_TIM_DISABLE(&htim2);
+  //__HAL_TIM_DISABLE(&htim2);
+    htim2.Instance->CR1 &= ~TIM_CR1_CEN;
   __HAL_TIM_SET_COUNTER(&htim2, 0U);
 
   __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_CC1 | TIM_FLAG_CC2 | TIM_FLAG_CC3 |

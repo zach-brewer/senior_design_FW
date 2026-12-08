@@ -68,16 +68,24 @@ void Error_Handler(void);
 #define RCC_OSC_IN_GPIO_Port GPIOF
 #define RCC_OSC_OUT_Pin GPIO_PIN_1
 #define RCC_OSC_OUT_GPIO_Port GPIOF
-#define MIC_3_Pin GPIO_PIN_0
-#define MIC_3_GPIO_Port GPIOA
-#define MIC_1_Pin GPIO_PIN_1
-#define MIC_1_GPIO_Port GPIOA
-#define MIC_2_Pin GPIO_PIN_7
-#define MIC_2_GPIO_Port GPIOA
-#define MIC_4_Pin GPIO_PIN_0
-#define MIC_4_GPIO_Port GPIOB
-#define ETH_RST_Pin GPIO_PIN_9
+#define COMP1_BL_Pin GPIO_PIN_1
+#define COMP1_BL_GPIO_Port GPIOA
+#define ETH_IRQ_Pin GPIO_PIN_6
+#define ETH_IRQ_GPIO_Port GPIOA
+#define COMP4_TL_Pin GPIO_PIN_0
+#define COMP4_TL_GPIO_Port GPIOB
+#define GAIN_A1_Pin GPIO_PIN_2
+#define GAIN_A1_GPIO_Port GPIOB
+#define COMP6_BR_Pin GPIO_PIN_11
+#define COMP6_BR_GPIO_Port GPIOB
+#define COMP5_TR_Pin GPIO_PIN_13
+#define COMP5_TR_GPIO_Port GPIOB
+#define ETH_RST_Pin GPIO_PIN_6
 #define ETH_RST_GPIO_Port GPIOC
+#define GAIN_A0_Pin GPIO_PIN_8
+#define GAIN_A0_GPIO_Port GPIOA
+#define GAIN_A2_Pin GPIO_PIN_9
+#define GAIN_A2_GPIO_Port GPIOA
 #define T_SWDIO_Pin GPIO_PIN_13
 #define T_SWDIO_GPIO_Port GPIOA
 #define T_SWCLK_Pin GPIO_PIN_14
@@ -92,8 +100,8 @@ void Error_Handler(void);
 #define ETH_CS_GPIO_Port GPIOD
 #define T_SWO_Pin GPIO_PIN_3
 #define T_SWO_GPIO_Port GPIOB
-#define ETH_IRQ_Pin GPIO_PIN_9
-#define ETH_IRQ_GPIO_Port GPIOB
+#define LED_STAT_Pin GPIO_PIN_5
+#define LED_STAT_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

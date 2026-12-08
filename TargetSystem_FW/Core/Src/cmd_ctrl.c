@@ -225,7 +225,55 @@ static Result_t build_status_reply(uint8_t *send_buff, size_t capacity,
   }
   return R_Ok;
 }
+/*
+static Result_t build_time_differences(uint8_t *send_buff, size_t capacity,
+                                       size_t *send_len) {
 
+  if (send_buff == NULL || send_len == NULL)
+    return R_InvalidArgument;
+  *send_len = 0;
+  CaptureStatus_t capture = {0};
+  Result_t res = Capture_GetStatus(&capture);
+  if (res != R_Ok)
+    return res;
+  if (capture.capture_complete == 0U || capture.active_mask == 0U ||
+      (capture.captured & capture.active_mask) != capture.active_mask) {
+    return R_InvalidState;
+  }
+
+  uint32_t time_difference_12 = capture.timestamps[0] - capture.timestamps[1];
+  uint32_t time_difference_23 = capture.timestamps[1] - capture.timestamps[2];
+  uint32_t time_difference_34 = capture.timestamps[2] - capture.timestamps[3];
+  res = buffer_append_hex(send_buff, capacity, send_len, time_difference_12,
+                          sizeof(time_difference_12));
+  if (res != R_Ok) {
+    return res;
+  }
+  res = buffer_append_char(send_buff, capacity, send_len, ' ');
+  if (res != R_Ok) {
+    return res;
+  }
+
+  res = buffer_append_hex(send_buff, capacity, send_len, time_difference_23,
+                          sizeof(time_difference_23));
+  if (res != R_Ok) {
+    return res;
+  }
+
+  res = buffer_append_char(send_buff, capacity, send_len, ' ');
+  if (res != R_Ok) {
+    return res;
+  }
+
+  res = buffer_append_hex(send_buff, capacity, send_len, time_difference_34,
+                          sizeof(time_difference_34));
+  if (res != R_Ok) {
+    return res;
+  }
+
+  return R_Ok;
+}*/
+/** 
 static Result_t build_timestamps(uint8_t *send_buff, size_t capacity,
                                  size_t *send_len) {
   if (send_buff == NULL || send_len == NULL)
@@ -260,7 +308,7 @@ static Result_t build_timestamps(uint8_t *send_buff, size_t capacity,
   }
   return R_Ok;
 }
-
+*/
 static void reply_status(void) {
   uint8_t send_buff[64];
   size_t send_len = 0;
@@ -275,16 +323,37 @@ static void reply_status(void) {
 }
 
 static void reply_times(void) {
-  uint8_t send_buff[40];
-  size_t send_len = 0;
-  Result_t res = build_timestamps(send_buff, sizeof(send_buff), &send_len);
-  if (res != R_Ok) {
+  uint8_t count = AppFSM_GetEventCount();
+
+  if (count == 0){
+    reply_err(R_InvalidState);
+    return;
+  }
+  printf("NUM SHOTS: %u\r\n", count);
+  for (uint8_t i = 0; i < count; i++)
+  {
+    CaptureEvent_t event;
+    Result_t res = AppFSM_GetEvent(i,&event);
+    if (res != R_Ok)
+    {
+      reply_err(res);
+      return;
+    }
+    printf("%02u %02X %08lX %08lX %08lX %08lX\r\n",
+      i, event.active_mask,
+      (unsigned long)event.timestamps[0],
+      (unsigned long)event.timestamps[1],
+      (unsigned long)event.timestamps[2],
+      (unsigned long)event.timestamps[3]
+    );
+  }
+  Result_t res = AppFSM_ClearEvents();
+  if (res != R_Ok)
+  {
     reply_err(res);
     return;
   }
-#if COM_TERMINAL
-  printf("%.*s\r\n", (int)send_len, (char *)send_buff);
-#endif
+  printf("ALL DATA CLEARED\r\n");
 }
 /**
 static void reply_ok(void)
